@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "radio-link-budget-toolkit"
+version = "0.1.0"
+description = "Transparent radio link-budget calculations for planning and learning"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Samuel Mattapudi" }]
+keywords = ["radio", "link-budget", "rf", "fresnel", "fspl"]
+
+[project.scripts]
+radio-link-budget = "radio_link_budget.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
