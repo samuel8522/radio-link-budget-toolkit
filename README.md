@@ -12,6 +12,7 @@ transparent formulas instead of a black-box spreadsheet.
 - Link margin above receiver sensitivity
 - Thermal noise power for a receiver bandwidth
 - First Fresnel-zone radius at the midpoint or at an obstruction
+- CSV batch budgets: many links at once, results added as new columns
 
 ## Quick start
 
@@ -38,6 +39,19 @@ Received power:       -80.71 dBm
 First Fresnel radius (midpoint): 11.37 m
 Link margin:          4.29 dB
 ```
+
+## CSV batch budgets
+
+One link per row; only `name`, `distance_km`, `frequency_mhz` and
+`tx_power_dbm` are required, blank optional cells count as 0:
+
+```bash
+PYTHONPATH=src python -m radio_link_budget.cli --csv examples/links.csv
+```
+
+The output repeats your columns and adds `fspl_db`,
+`received_power_dbm`, `fresnel_midpoint_m` and `link_margin_db`
+(when a `sensitivity_dbm` is given), ready to open in a spreadsheet.
 
 ## Use as a library
 
@@ -85,7 +99,6 @@ PYTHONPATH=src python -m pytest
 
 - Rain-attenuation estimates with clearly cited models
 - Earth-curvature and effective-earth-radius helpers
-- CSV batch link budgets
 - Worked examples for Wi-Fi, LoRa, LTE/5G, and railway radio bands
   using generic public parameters only
 

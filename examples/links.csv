@@ -1,0 +1,4 @@
+name,distance_km,frequency_mhz,tx_power_dbm,tx_gain_dbi,rx_gain_dbi,tx_cable_loss_db,rx_cable_loss_db,misc_loss_db,sensitivity_dbm
+wifi-5ghz-backhaul,10,5800,20,16,16,1,1,3,-85
+lora-868-field,5,868,14,2,2,0.5,0.5,6,-120
+uhf-450-voice,15,450,30,6,6,2,2,8,-110
