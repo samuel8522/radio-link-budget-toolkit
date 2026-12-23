@@ -92,3 +92,82 @@ def first_fresnel_radius_m(
     d2_km = distance_km - d1_km
     wavelength_m = SPEED_OF_LIGHT_M_S / (frequency_mhz * 1e6)
     return math.sqrt(wavelength_m * (d1_km * 1000) * (d2_km * 1000) / (distance_km * 1000))
+
+
+EARTH_RADIUS_KM = 6371.0
+STANDARD_K_FACTOR = 4.0 / 3.0
+
+
+def earth_bulge_m(
+    distance_km: float,
+    obstruction_distance_from_tx_km: float | None = None,
+    k_factor: float = STANDARD_K_FACTOR,
+    earth_radius_km: float = EARTH_RADIUS_KM,
+) -> float:
+    """Return earth bulge in metres at a point on the path.
+
+    bulge = d1 * d2 / (2 * k * R), with d1/d2 the distances from the
+    point to each end. k = 4/3 is the standard effective-earth-radius
+    factor for average atmospheric refraction.
+    """
+    _positive("distance_km", distance_km)
+    _positive("k_factor", k_factor)
+    _positive("earth_radius_km", earth_radius_km)
+    d1_km = distance_km / 2 if obstruction_distance_from_tx_km is None else obstruction_distance_from_tx_km
+    if not 0 < d1_km < distance_km:
+        raise ValueError("obstruction_distance_from_tx_km must be inside the path")
+    d2_km = distance_km - d1_km
+    return (d1_km * d2_km) / (2 * k_factor * earth_radius_km) * 1000
+
+
+def radio_horizon_km(
+    tx_height_m: float,
+    rx_height_m: float,
+    k_factor: float = STANDARD_K_FACTOR,
+    earth_radius_km: float = EARTH_RADIUS_KM,
+) -> float:
+    """Return the combined radio horizon in km for two antenna heights.
+
+    horizon = sqrt(2 * k * R * h_tx) + sqrt(2 * k * R * h_rx).
+    With k = 4/3 this is the familiar 4.12 * (sqrt(h_tx) + sqrt(h_rx))
+    for heights in metres. Heights are above the local terrain/datum
+    the path crosses; this is a smooth-earth estimate only.
+    """
+    if tx_height_m < 0 or rx_height_m < 0:
+        raise ValueError("antenna heights must not be negative")
+    _positive("k_factor", k_factor)
+    _positive("earth_radius_km", earth_radius_km)
+    return (
+        math.sqrt(2 * k_factor * earth_radius_km * tx_height_m / 1000)
+        + math.sqrt(2 * k_factor * earth_radius_km * rx_height_m / 1000)
+    )
+
+
+def fresnel_clearance_m(
+    distance_km: float,
+    frequency_mhz: float,
+    tx_height_m: float,
+    rx_height_m: float,
+    obstruction_height_m: float,
+    obstruction_distance_from_tx_km: float | None = None,
+    clearance_fraction: float = 0.6,
+    k_factor: float = STANDARD_K_FACTOR,
+) -> float:
+    """Return clearance in metres above an obstruction.
+
+    Positive means the straight line between the antennas clears the
+    obstruction (including earth bulge) by at least
+    ``clearance_fraction`` of the first Fresnel radius at that point —
+    0.6 is the common planning rule. Heights must share one datum
+    (for example metres above sea level, or above flat local ground).
+    """
+    if not 0 <= clearance_fraction <= 1:
+        raise ValueError("clearance_fraction must be between 0 and 1")
+    _positive("distance_km", distance_km)
+    d1_km = distance_km / 2 if obstruction_distance_from_tx_km is None else obstruction_distance_from_tx_km
+    if not 0 < d1_km < distance_km:
+        raise ValueError("obstruction_distance_from_tx_km must be inside the path")
+    line_height_m = tx_height_m + (rx_height_m - tx_height_m) * (d1_km / distance_km)
+    bulge_m = earth_bulge_m(distance_km, d1_km, k_factor=k_factor)
+    radius_m = first_fresnel_radius_m(distance_km, frequency_mhz, d1_km)
+    return line_height_m - bulge_m - obstruction_height_m - clearance_fraction * radius_m

@@ -13,6 +13,8 @@ transparent formulas instead of a black-box spreadsheet.
 - Thermal noise power for a receiver bandwidth
 - First Fresnel-zone radius at the midpoint or at an obstruction
 - CSV batch budgets: many links at once, results added as new columns
+- Earth bulge, radio horizon, and Fresnel clearance over an obstruction
+  (effective-earth-radius k = 4/3 by default)
 
 ## Quick start
 
@@ -79,6 +81,9 @@ print(round(fspl, 2), round(rx, 2))
   − cable losses − miscellaneous losses
 - Thermal noise = 10log10(k × T × B / 1 mW) + noise figure
 - First Fresnel radius uses the standard wavelength/path-geometry formula
+- Earth bulge = d1 x d2 / (2 x k x R); radio horizon =
+  sqrt(2kR h_tx) + sqrt(2kR h_rx); clearance checks the antenna-to-antenna
+  line against bulge + obstruction + 60% of the first Fresnel radius
 
 ## Important limits
 
@@ -98,7 +103,6 @@ PYTHONPATH=src python -m pytest
 ## Roadmap
 
 - Rain-attenuation estimates with clearly cited models
-- Earth-curvature and effective-earth-radius helpers
 - Worked examples for Wi-Fi, LoRa, LTE/5G, and railway radio bands
   using generic public parameters only
 
